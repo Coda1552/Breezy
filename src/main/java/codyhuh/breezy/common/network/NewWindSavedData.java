@@ -1,5 +1,6 @@
 package codyhuh.breezy.common.network;
 
+import codyhuh.breezy.BreezyConfig;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.DoubleTag;
 import net.minecraft.nbt.ListTag;
@@ -24,11 +25,8 @@ public class NewWindSavedData extends SavedData {
             double minDelta = 60;
             double maxDelta = 120;
             double dirDelta = minDelta + ((maxDelta - minDelta) * random.nextDouble());
-            if (random.nextBoolean()) {
-                windDirections[i] = (prevDir + dirDelta) % 360;
-            } else {
-                windDirections[i] = (prevDir - dirDelta + 360) % 360;
-            }
+            double newAngle = random.nextBoolean() ? (prevDir + dirDelta) % 360 : (prevDir - dirDelta + 360) % 360;
+            windDirections[i] = BreezyConfig.COMMON.octoCardinal.get() ? snapToOcto(newAngle) : newAngle;
         }
     }
 
@@ -45,7 +43,8 @@ public class NewWindSavedData extends SavedData {
 
         for (int i = 0; i < LAYERS; i++) {
             double change = (random.nextDouble() * 2 - 1) * maxChange;
-            windDirections[i] = (windDirections[i] + change + 360) % 360;
+            double newAngle = (windDirections[i] + change + 360) % 360;
+            windDirections[i] = BreezyConfig.COMMON.octoCardinal.get() ? snapToOcto(newAngle) : newAngle;
         }
     }
 
@@ -87,9 +86,9 @@ public class NewWindSavedData extends SavedData {
 
     private double getNeighborWindAngle(int idx, boolean chooseLower) {
         if (chooseLower) {
-            return windDirections[Math.max(0, idx - 1)]; // Blend with lower layer
+            return windDirections[Math.max(0, idx - 1)];
         } else {
-            return windDirections[Math.min(LAYERS - 1, idx + 1)]; // Blend with upper layer
+            return windDirections[Math.min(LAYERS - 1, idx + 1)];
         }
     }
 
@@ -124,6 +123,10 @@ public class NewWindSavedData extends SavedData {
         }
 
         return ((height - minBuildHeight) * LAYERS) / (maxBuildHeight - minBuildHeight);
+    }
+
+    private static double snapToOcto(double angle) {
+        return Mth.positiveModulo(Math.round(angle / 45.0) * 45.0, 360.0D);
     }
 
     @Override

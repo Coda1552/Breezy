@@ -7,6 +7,7 @@ import codyhuh.breezy.common.network.BreezyNetworking;
 import codyhuh.breezy.common.network.WindDirectionPacket;
 import codyhuh.breezy.common.network.NewWindSavedData;
 import codyhuh.breezy.core.other.compat.CnCCompat;
+import codyhuh.breezy.core.other.compat.NirvanaCompat;
 import codyhuh.breezy.core.other.compat.OreganizedCompat;
 import codyhuh.breezy.core.other.compat.SnRCompat;
 import codyhuh.breezy.core.other.tags.BreezyItemTags;
@@ -54,6 +55,8 @@ import static codyhuh.breezy.core.other.compat.ModConstants.*;
 
 @Mod(Breezy.MOD_ID)
 public class Breezy {
+    // TODO: Endergetic balloon compat?
+
     public static final String MOD_ID = "breezy";
     public static final Logger LOGGER = LogManager.getLogger();
 
@@ -141,6 +144,9 @@ public class Breezy {
         }
         if (OREGANIZED) {
             OreganizedCompat.carpetBomb(event);
+        }
+        if (NIRVANA) {
+            NirvanaCompat.carpetBomb(event);
         }
 
         Player player = event.getEntity();
